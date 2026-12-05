@@ -24,6 +24,7 @@ from .const import (
     YALE_API_KEYS,
 )
 from .error_handler import (
+    YaleAccessBlockedError,
     YaleAuthenticationError,
     YaleConnectionError,
     YaleRateLimitError,
@@ -79,6 +80,9 @@ class YaleConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             result = await self.api.authenticate()  # type: ignore[union-attr]
         except YaleConnectionError:
             errors["base"] = "cannot_connect"
+        except YaleAccessBlockedError as err:
+            _LOGGER.warning("Yale refused the request during %s: %s", context_label, err)
+            errors["base"] = "access_blocked"
         except YaleAuthenticationError:
             errors["base"] = "invalid_auth"
         except YaleRateLimitError:
@@ -184,6 +188,9 @@ class YaleConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                         data=self._build_entry_data(),
                     )
                 errors["base"] = "invalid_code"
+            except YaleAccessBlockedError as err:
+                _LOGGER.warning("Yale refused the request during MFA validation: %s", err)
+                errors["base"] = "access_blocked"
             except YaleAuthenticationError:
                 errors["base"] = "invalid_code"
             except Exception:

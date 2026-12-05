@@ -40,6 +40,7 @@
       }
     },
     "error": {
+      "access_blocked": "Yale refused the sign-in request (HTTP 403). Your password may be fine: check that the integration is up to date, or try again later.",
       "cannot_connect": "Failed to connect to Yale API",
       "invalid_auth": "Invalid email or password",
       "invalid_code": "Invalid verification code",

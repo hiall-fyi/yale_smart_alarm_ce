@@ -103,5 +103,5 @@ REGION_OPTIONS: dict[str, str] = {
 # Volume options for select entities
 VOLUME_OPTIONS: list[str] = ["OFF", "LOW", "MID", "HIGH"]
 
-# User-Agent string for API requests (from Yale Home app)
-USER_AGENT = "Yale/2026.12.0 (Android 14)"
+# User-Agent in the format the Yale Home app sends; the Yale/<version> shape is blocked by Cloudflare.
+USER_AGENT = "Yale Home/2026.12.0 261102231 (Android; SDK 34; Pixel 8)"

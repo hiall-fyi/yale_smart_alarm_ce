@@ -31,6 +31,7 @@ from .const import (
     YALE_API_KEYS,
 )
 from .error_handler import (
+    YaleAccessBlockedError,
     YaleApiError,
     YaleArmConflictError,
     YaleAuthenticationError,
@@ -210,7 +211,7 @@ class YaleApiClient:
         """Execute an API request with retry for transient errors.
 
         Retries on:
-        - HTTP 403 (transient CDN/WAF blocks): clears tokens, rebuilds headers.
+        - HTTP 403 (CDN/WAF block that may clear): clears tokens, rebuilds headers.
         - Network errors (``ClientConnectionError``, ``TimeoutError``): for
           idempotent methods (GET/PUT/DELETE).  POST only retries connection
           errors (not timeouts) because the server may have received the request.
@@ -221,7 +222,8 @@ class YaleApiClient:
         - Parse errors (``ContentTypeError``, ``ValueError``): not transient.
 
         Raises:
-            YaleAuthenticationError: On HTTP 401, or 403 after retries exhausted.
+            YaleAuthenticationError: On HTTP 401, or HTTP 409 from a sign-in endpoint.
+                YaleAccessBlockedError (a subclass) when 403 persists after retries.
             YaleRateLimitError: On HTTP 429.
             YaleApiError: On other non-2xx HTTP responses.
             YaleConnectionError: On connection failures after retries exhausted.
@@ -253,13 +255,7 @@ class YaleApiClient:
                                 delay,
                             )
                             if not use_auth_url:
-                                # Yale API 403s are typically transient CDN/WAF
-                                # blocks, not permission errors.  Clearing tokens
-                                # forces a fresh auth on the next coordinator
-                                # cycle if the 403 persists past all retries.
-                                # Trade-off: a genuine permission 403 would also
-                                # clear tokens, but it exhausts retries and
-                                # raises YaleAuthenticationError regardless.
+                                # Treated as an edge block; clearing tokens forces a fresh sign-in.
                                 self.access_token = None
                                 self.step_token = None
                             await asyncio.sleep(delay)
@@ -278,6 +274,11 @@ class YaleApiClient:
                             f"Authentication failed (HTTP {resp.status}) "
                             f"after {_MAX_HTTP_403_RETRIES} attempts"
                         )
+                        raise YaleAccessBlockedError(msg)
+
+                    if use_auth_url and resp.status == _HTTP_CONFLICT:
+                        detail = await resp.text()
+                        msg = f"Sign-in rejected (HTTP 409): {detail[:200]}"
                         raise YaleAuthenticationError(msg)
 
                     return await self._check_response_status(resp)

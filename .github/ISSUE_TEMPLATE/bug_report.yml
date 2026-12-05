@@ -29,7 +29,7 @@ body:
     attributes:
       label: Yale Smart Alarm CE version
       description: Copy it from the integration's device page rather than typing from memory.
-      placeholder: e.g. 1.1.1
+      placeholder: e.g. 1.1.2
     validations:
       required: true
   - type: input

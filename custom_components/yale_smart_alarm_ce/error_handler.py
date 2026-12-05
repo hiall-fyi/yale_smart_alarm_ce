@@ -56,6 +56,10 @@ class YaleAuthenticationError(YaleError):
     """Represent an authentication (HTTP 401/403) error."""
 
 
+class YaleAccessBlockedError(YaleAuthenticationError):
+    """Represent an HTTP 403 that persisted after every retry."""
+
+
 class YaleConnectionError(YaleError):
     """Represent a connection error."""
 

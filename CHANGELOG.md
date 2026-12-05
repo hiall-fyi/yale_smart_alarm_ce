@@ -4,11 +4,25 @@ All notable changes to Yale Smart Alarm CE are documented here.
 
 ---
 
+## 1.1.2 — Sign-in Fix and Clearer Errors (2026-12-05)
+
+### Improvements
+
+- **Development tools are up to date** — ruff and the Home Assistant packages the tests run against, which are used only for development and testing, move to newer releases (#10). Nothing changes in how the integration runs.
+
+### Bug Fixes
+
+- **Sign-in works again after Yale started blocking the integration a second time** ([#12](https://github.com/hiall-fyi/yale_smart_alarm_ce/issues/12) - @StVitusDance74, @leppy1986) — The 1.1.1 fix stopped working: Yale's servers began refusing the integration's requests with HTTP 403 again, so entities went unavailable and signing in failed. The integration now identifies itself the way the Yale Home app does, which gets through.
+- **A wrong password now says so** — Entering a wrong password, or an email address Yale doesn't know, showed "Unknown error occurred" in the setup form. It now says "Invalid email or password".
+- **A refusal from Yale is no longer reported as a wrong password** ([#11](https://github.com/hiall-fyi/yale_smart_alarm_ce/issues/11) - @GTunney, [#12](https://github.com/hiall-fyi/yale_smart_alarm_ce/issues/12) - @StVitusDance74) — When Yale refused a sign-in request with HTTP 403, as in the sign-in problem fixed in 1.1.1, the form said "Invalid email or password". It now says that Yale refused the request and that your password may be fine.
+
+---
+
 ## 1.1.1 — Sign-in Fix (2026-11-18)
 
 ### Improvements
 
-- **Code scanning and development tools are up to date** — The CodeQL security scan moves to v4.39.3, and the tools used only for development and testing (ruff, mypy, pytest and pytest-asyncio) move to their latest releases (#9). Nothing changes in how the integration runs.
+- **Code scanning and development tools are up to date** — The CodeQL security scan moves to v4.39.3, and the tools used only for development and testing (ruff, mypy, pytest and pytest-asyncio) move to newer releases (#9). Nothing changes in how the integration runs.
 
 ### Bug Fixes
 
@@ -16,7 +30,7 @@ All notable changes to Yale Smart Alarm CE are documented here.
 
 ---
 
-## 1.1.0 — Home Assistant 2026.11 Support, Arming State and Diagnostics Fixes (unreleased)
+## 1.1.0 — Home Assistant 2026.11 Support, Arming State and Diagnostics Fixes (2026-11-07)
 
 ### Improvements
 
